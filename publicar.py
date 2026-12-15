@@ -41,6 +41,16 @@ def aviso(texto):
         print("  " + linea.strip())
 
 
+# Cuando el mensaje llega por una tubería (echo "..." | python publicar.py),
+# Windows lo lee con su página de códigos y los acentos acaban rotos en el
+# historial («ProtecciÃ³n»). Por tubería siempre viene en UTF-8.
+if not sys.stdin.isatty():
+    try:
+        sys.stdin.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+
 def preguntar(texto, defecto=""):
     pista = f" [{defecto}]" if defecto else ""
     try:
