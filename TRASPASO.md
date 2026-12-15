@@ -100,7 +100,7 @@ GitHub la primera vez. Eso lo hace el usuario; yo no manejo sus claves.
 ## Antes de dar nada por bueno
 
 ```bash
-npm run comprobar   # 22 casos límite, ninguno debe romper
+npm run comprobar   # 25 casos límite, ninguno debe romper
 npm run comparar    # los dos motores tienen que dar lo mismo, campo por campo
 npm run formato     # el CIE lleva todo lo del impreso oficial, el aviso y el identificador
 python herramientas/rastrear.py   # que las plantillas no lleven datos de nadie
@@ -115,7 +115,14 @@ nada. Los datos de prueba tienen que ser inventados a la vista: `12345678Z`,
 
 ## Lo último que se ha añadido
 
-De octubre y noviembre de 2026. Cada cosa tiene su apartado en el `README.md`.
+De octubre a diciembre de 2026. Cada cosa tiene su apartado en el `README.md`.
+
+- **Protección de cabecera (subcuadro)**, solo en 4a y 4b: magnetotérmico y
+  diferencial del cuadro general de la vivienda, delante del subcuadro. Sale en
+  el unifilar con un recuadro azul por cuadro, en la fila 1 de la tabla del MTD
+  (que tiene cuatro filas) y en el CIE; la potencia máxima admisible se calcula
+  con el magnetotérmico más pequeño. Campos `cab_*`, regla en
+  `proteccion_cabecera`.
 
 - **Protecciones añadidas al cuadro** (DPN 2×32, 2×16 con base schuko): salen
   dibujadas en el unifilar y declaradas en el MTD, en la fila 2 de los

@@ -439,6 +439,41 @@ Que vaya en la línea o en derivación no se elige: lo dice el tipo, en
 schuko —el cargador quedaría colgando de un calibre que no es el suyo— y en
 derivación estaría mal para el DPN de la línea.
 
+#### Protección de cabecera: cuando el cargador va en un subcuadro
+
+En el esquema 4, si en el cuadro general de la vivienda no hay hueco, las
+protecciones del cargador se montan en un subcuadro y en el cuadro general
+queda un magnetotérmico y un diferencial que protegen la línea hasta él. Se
+declara en **Conductor y protecciones**, fila *Protección de cabecera
+(subcuadro)*, que solo aparece con los esquemas **4a y 4b** y empieza siempre
+en «Ninguna»: es de cada expediente, no un valor predeterminado.
+
+| | De siempre | Se puede cambiar |
+|---|---|---|
+| Magnetotérmico | 2×32 A | calibre |
+| Diferencial | 2×32 A, 300 mA, tipo A, no selectivo | calibre, sensibilidad, tipo (AC, A, F, B) y si es selectivo |
+
+Las protecciones del punto de recarga no cambian (general y diferencial de
+40 A). Lo que sale:
+
+- **Unifilar**: la cabecera dibujada al principio de la línea, y un recuadro
+  azul de trazos por cuadro, con su nombre: «CUADRO GENERAL DE MANDO Y
+  PROTECCIÓN DE LA VIVIENDA» y «SUBCUADRO DEL PUNTO DE RECARGA». Sin cabecera
+  no hay recuadros.
+- **MTD, tabla de dispositivos (página 3)**: fila 1 la cabecera, fila 2 el
+  punto de recarga, fila 3 la protección añadida si la hay. La tabla tiene
+  cuatro filas; las dos últimas traen los nombres de campo salteados
+  (`FILAS_DISPOSITIVOS`).
+- **Memoria del MTD y «Información adicional» del CIE**: declarada.
+- **Potencia máxima admisible** (MTD, anexo y CIE): se calcula con el
+  magnetotérmico **más pequeño** de los dos. Con 32 A delante de 40 A son
+  7,36 kW, no 9,2.
+
+Todo lo de siempre está en `proteccion_cabecera` de la configuración. Los
+campos del formulario son `cab_tipo` (`""` o `"si"`), `cab_mag_a`, `cab_dif_a`,
+`cab_dif_ma`, `cab_dif_clase` y `cab_dif_selectivo` (`"si"`/`"no"`). Con un
+esquema que no la admite no sale aunque el dato venga escrito.
+
 Sale **dibujado en el esquema unifilar**, escrito en la memoria descriptiva del
 MTD y en la información adicional del CIE, y declarado en la tabla *Datos
 técnicos dispositivos generales mando y protección* de la página 3 del MTD: la
@@ -734,6 +769,7 @@ Lo que la página hace por su cuenta al cargar, y que el panel tiene que saber:
 | `descripcion_punto` | Es un valor técnico más, y el predeterminado nombra un cargador concreto. Si el de la obra es otro y el panel no lo manda, **saldrá el predeterminado** en la memoria, en el MTD y en el CIE. |
 | Titular empresa | Se reconoce por `titular_nif` (letra de persona jurídica) o, sin NIF, por `titular_nombre` (S.L., S.A., comunidad de propietarios…). La razón social va entera en `titular_nombre`, los apellidos dejan de ser obligatorios y pasan a serlo `repre_nif`, `repre_nombre` y `repre_apellido1`; están también `repre_apellido2` y `repre_email`. |
 | `esquema` con regla (`por_esquema`; hoy, el `4a`) | `completarConElEsquema` pone lo de la regla **solo en lo que el panel no ha mandado**: sin plaza ni planta, contador en CPM, garaje INDIVIDUAL, origen de la línea y `mtd_ubicacion`. Lo que el panel manda se respeta. |
+| `cab_tipo` y los demás `cab_*` | La protección de cabecera del subcuadro. Solo cuenta con `esquema` 4a o 4b; con otro se quita al cargar y no sale. Si viene `cab_tipo: "si"` sin valores, valen los de `proteccion_cabecera`. Si no viene, «Ninguna». |
 | `empl_localidad` sin `empl_cp` | El código postal **no** se deduce al cargar: solo al escribir el municipio a mano. |
 | `cp_localidad`, `cp_cp`, `cp_provincia` | Si no vienen, se copian de la dirección de la instalación. |
 | `cups` | Se comprueba al cargar y se avisa si está mal; al generar se pregunta. |

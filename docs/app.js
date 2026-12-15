@@ -8,10 +8,10 @@
 import { generarExpediente, valoresTecnicos, calcular, distribuidoraPorCups,
          mapaMtd, mapaAnexoIve, mapaUnifilar, mapaSolicitud, mapaAutorizacion,
          mapaAnexoGaraje, celdasCie, validarCups, esEmpresa,
-         aplicarOpciones, aplicarExtras } from "./motor.js?v=202611261215"
-import { identificador, estado } from "./cie.js?v=202611261215"
+         aplicarOpciones, aplicarExtras } from "./motor.js?v=202612150931"
+import { identificador, estado } from "./cie.js?v=202612150931"
 import { buscarCodigoPostal, claveCalle, codigoUnicoDe, codigosDe, esCodigoPostal,
-         indiceMunicipios, municipioDe, normalizar } from "./cp.js?v=202611261215";
+         indiceMunicipios, municipioDe, normalizar } from "./cp.js?v=202612150931";
 
 const $ = (s, raiz = document) => raiz.querySelector(s);
 const $$ = (s, raiz = document) => [...raiz.querySelectorAll(s)];
@@ -78,14 +78,14 @@ function guardarAjustes() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   try {
-    CFG = await (await fetch("config-inicial.json?v=202611261215")).json();
+    CFG = await (await fetch("config-inicial.json?v=202612150931")).json();
   } catch (e) {
     $("#cargando").innerHTML = "<strong>No he podido cargar la configuración.</strong> "
       + "Recarga la página.";
     return;
   }
   try {
-    const municipios = await (await fetch("datos/municipios-madrid.json?v=202611261215")).json();
+    const municipios = await (await fetch("datos/municipios-madrid.json?v=202612150931")).json();
     INDICE_MUNICIPIOS = indiceMunicipios(municipios);
   } catch (e) {
     INDICE_MUNICIPIOS = new Map();   // se sigue pudiendo trabajar sin la lista
@@ -181,6 +181,7 @@ function rellenarListas() {
       sel.add(new Option(typeof v === "object" ? v.etiqueta : v, k)));
   });
   if (form.elements.esquema) form.elements.esquema.value = "2";
+  prepararCabecera();
 }
 
 function aplicarValoresTecnicos(valores) {
@@ -201,6 +202,51 @@ if (form.elements.extra_tipo) {
     const calibre = form.elements.extra_a;
     if (calibre && !calibre.value.trim()) calibre.value = suyo.amperios || "";
     if (!e.target.value && calibre) calibre.value = "";
+    guardarBorrador();
+  });
+}
+
+/* La protección de cabecera: lo que queda en el cuadro general de la vivienda
+   cuando las protecciones del cargador van en un subcuadro. Solo existe en los
+   esquemas que diga la configuración -el 4a y el 4b-; en los demás la fila ni
+   se enseña, y lo que hubiera elegido se quita para que no viaje en los datos.
+   Es de cada expediente: no entra en los valores predeterminados. */
+const CAMPOS_CABECERA = { cab_mag_a: "magneto_a", cab_dif_a: "dif_a", cab_dif_ma: "dif_ma" };
+
+function prepararCabecera() {
+  const suya = CFG.proteccion_cabecera || {};
+  const clase = form.elements.cab_dif_clase;
+  if (clase && !clase.options.length) {
+    // con su opción de siempre marcada como la inicial, o al vaciar el
+    // formulario el desplegable volvería a la primera de la lista
+    (suya.dif_clases || ["AC", "A"]).forEach(v =>
+      clase.add(new Option(v, v, v === suya.dif_clase, v === suya.dif_clase)));
+  }
+}
+
+function ajustarCabecera() {
+  const bloque = $("#bloque-cabecera");
+  if (!bloque) return;
+  const suya = CFG.proteccion_cabecera || {};
+  const admite = (suya.esquemas || []).includes(form.elements.esquema.value);
+  bloque.hidden = !admite;
+  if (!admite) form.elements.cab_tipo.value = "";
+  const puesta = !!form.elements.cab_tipo.value;
+  $("#cab-valores").hidden = !puesta;
+  Object.entries(CAMPOS_CABECERA).forEach(([campo, clave]) => {
+    const c = form.elements[campo];
+    if (!puesta) c.value = "";
+    else if (!c.value.trim()) c.value = suya[clave] || "";
+  });
+  if (!puesta) {
+    form.elements.cab_dif_clase.value = suya.dif_clase || "A";
+    form.elements.cab_dif_selectivo.value = suya.dif_selectivo || "no";
+  }
+}
+
+if (form.elements.cab_tipo) {
+  form.elements.cab_tipo.addEventListener("change", () => {
+    ajustarCabecera();
     guardarBorrador();
   });
 }
@@ -537,6 +583,7 @@ function cambiarDeEsquema(nuevo) {
   }
   ESQUEMA_PUESTO = nuevo;
   pintarNotaEsquema();
+  ajustarCabecera();
 }
 
 /* Borra lo que el expediente marcaba por su cuenta en el MTD.
@@ -577,6 +624,7 @@ function completarConElEsquema(campos) {
 function anotarEsquema() {
   ESQUEMA_PUESTO = form.elements.esquema.value;
   pintarNotaEsquema();
+  ajustarCabecera();
 }
 
 /* ══════════════ cálculo en vivo ══════════════ */
@@ -1438,7 +1486,7 @@ let CAMPOS_IMPRESOS = null;
 async function camposDelImpreso(archivo) {
   if (CAMPOS_IMPRESOS === null) {
     try {
-      CAMPOS_IMPRESOS = await (await fetch("plantillas/campos.json?v=202611261215")).json();
+      CAMPOS_IMPRESOS = await (await fetch("plantillas/campos.json?v=202612150931")).json();
     } catch (e) {
       CAMPOS_IMPRESOS = {};
     }
@@ -1460,7 +1508,7 @@ let REJILLA_CIE = null;
 
 async function mapaCie() {
   if (MAPA_CIE === null) {
-    try { MAPA_CIE = await (await fetch("plantillas/cie_mapa.json?v=202611261215")).json(); }
+    try { MAPA_CIE = await (await fetch("plantillas/cie_mapa.json?v=202612150931")).json(); }
     catch (e) { MAPA_CIE = {}; }
   }
   return MAPA_CIE;
