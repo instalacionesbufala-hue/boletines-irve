@@ -117,6 +117,10 @@ nada. Los datos de prueba tienen que ser inventados a la vista: `12345678Z`,
 
 De octubre a diciembre de 2026. Cada cosa tiene su apartado en el `README.md`.
 
+- **Origen de la línea en el unifilar**: en los esquemas 1, 2 y 3 el arranque
+  de la línea lleva el rótulo «CENTRALIZACIÓN DE CONTADORES»; en los 4 no. Regla
+  en `rotulo_origen`.
+
 - **Protección de cabecera (subcuadro)**, solo en 4a y 4b: magnetotérmico y
   diferencial del cuadro general de la vivienda, delante del subcuadro. Sale en
   el unifilar con un recuadro azul por cuadro, en la fila 1 de la tabla del MTD
