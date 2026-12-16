@@ -117,7 +117,7 @@ nada. Los datos de prueba tienen que ser inventados a la vista: `12345678Z`,
 
 De octubre a diciembre de 2026. Cada cosa tiene su apartado en el `README.md`.
 
-- **«Información adicional» del CIE**: tras el renglón del cargador va «RESTO
+- **«Información adicional» del CIE**: el último renglón es «RESTO
   DE INSTALACIÓN EXISTENTE» (`cie_info_resto` en la configuración; vacío, no
   sale). En la celda caben cuatro renglones: si salen más, los dos primeros se
   juntan en uno y, si aún sobra, el dibujo aprieta y encoge la letra (`alto` de
