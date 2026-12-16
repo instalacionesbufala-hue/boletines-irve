@@ -117,6 +117,12 @@ nada. Los datos de prueba tienen que ser inventados a la vista: `12345678Z`,
 
 De octubre a diciembre de 2026. Cada cosa tiene su apartado en el `README.md`.
 
+- **«Información adicional» del CIE**: tras el renglón del cargador va «RESTO
+  DE INSTALACIÓN EXISTENTE» (`cie_info_resto` en la configuración; vacío, no
+  sale). En la celda caben cuatro renglones: si salen más, los dos primeros se
+  juntan en uno y, si aún sobra, el dibujo aprieta y encoge la letra (`alto` de
+  la celda A28 en `cie_mapa.json`), en `cie.js` y en `cie_pdf.py`.
+
 - **Origen de la línea en el unifilar**: en los esquemas 1, 2 y 3 el arranque
   de la línea lleva el rótulo «CENTRALIZACIÓN DE CONTADORES»; en los 4 no. Regla
   en `rotulo_origen`.
